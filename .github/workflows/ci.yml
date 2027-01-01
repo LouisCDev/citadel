@@ -12,15 +12,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm ci && npm test
         working-directory: app
       - run: npm ci && npm test
         working-directory: functions
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
       - run: terraform fmt -check -recursive
       - run: terraform -chdir=bootstrap init -backend=false && terraform -chdir=bootstrap validate
       - run: terraform -chdir=terraform init -backend=false && terraform -chdir=terraform validate
@@ -29,7 +29,7 @@ jobs:
     name: Docker stack with Prometheus and Grafana
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker compose up -d --build
       - run: bash scripts/smoke.sh http://localhost:8080 local-admin-password
       - name: Prometheus is scraping the application
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: A database and local settings in place of RDS and Parameter Store
         run: |
           docker network create citadel
