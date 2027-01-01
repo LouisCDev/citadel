@@ -55,6 +55,7 @@ jobs:
           docker network create citadel
           docker run -d --name db --network citadel -e POSTGRES_USER=citadel -e POSTGRES_PASSWORD=ci-only -e POSTGRES_DB=citadel postgres:17-alpine
           printf 'DB_PASSWORD=ci-only\nSESSION_KEY=ci-session-key\nADMIN_PASSWORD=ci-admin-password\nGF_SECURITY_ADMIN_PASSWORD=ci-grafana\nJENKINS_ADMIN_PASSWORD=ci-jenkins\n' | sudo tee /etc/citadel-local.env >/dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ansible-core
       - name: Application server playbook
         run: cd ansible && sudo ansible-playbook -i localhost, -c local app.yml -e aws=false -e manage_host=false -e repo_dir="$GITHUB_WORKSPACE"
       - run: bash scripts/smoke.sh http://localhost:8080 ci-admin-password
