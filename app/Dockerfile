@@ -1,4 +1,4 @@
-FROM node:24-alpine AS test
+FROM node:26-alpine AS test
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -6,7 +6,7 @@ COPY src ./src
 COPY test ./test
 RUN npm test
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 # The RDS certificate authority, so database connections are verified
