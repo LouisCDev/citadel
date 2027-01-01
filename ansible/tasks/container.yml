@@ -1,0 +1,38 @@
+# Runs one container under systemd. Expects: container, prelude (shell) and run_args.
+- name: "Start script for {{ container }}"
+  ansible.builtin.copy:
+    dest: "/usr/local/bin/run-{{ container }}"
+    mode: "0750"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      {{ prelude | default('') }}
+      exec docker run --rm --name {{ container }} --network citadel {{ run_args }}
+
+- name: "Service unit for {{ container }}"
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ container }}.service"
+    mode: "0644"
+    content: |
+      [Unit]
+      Description={{ container }}
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      ExecStartPre=-/usr/bin/docker rm -f {{ container }}
+      ExecStart=/usr/local/bin/run-{{ container }}
+      ExecStop=/usr/bin/docker stop {{ container }}
+      Restart=always
+      RestartSec=10
+      TimeoutStartSec=900
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: "Run {{ container }}"
+  ansible.builtin.systemd_service:
+    name: "{{ container }}"
+    state: restarted
+    enabled: true
+    daemon_reload: true

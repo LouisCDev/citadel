@@ -1,0 +1,7 @@
+- name: Host metrics for Prometheus
+  ansible.builtin.include_tasks: ../../../tasks/container.yml
+  vars:
+    container: node-exporter
+    run_args: >-
+      -p 9100:9100 --pid host -v /:/host:ro,rslave
+      prom/node-exporter:v1.9.1 --path.rootfs=/host

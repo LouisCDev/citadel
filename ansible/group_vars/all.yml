@@ -1,0 +1,15 @@
+# Defaults. On AWS the values Terraform knows arrive in /etc/citadel.json and override these.
+aws: true
+manage_host: true
+repo_dir: /opt/citadel
+name: citadel
+region: us-east-2
+secure_cookies: false
+db_host: db
+db_secret_arn: ""
+queue_url: ""
+repository_url: ""
+repo_url: https://github.com/LouisCDev/citadel.git
+repo_ref: main
+asg_name: citadel
+topic_arn: ""

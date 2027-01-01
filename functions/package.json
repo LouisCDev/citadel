@@ -1,0 +1,11 @@
+{
+  "name": "citadel-functions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "devDependencies": {
+    "@aws-sdk/client-rds": "^3",
+    "@aws-sdk/client-sns": "^3"
+  }
+}

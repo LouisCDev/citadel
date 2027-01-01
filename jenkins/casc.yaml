@@ -1,0 +1,30 @@
+jenkins:
+  systemMessage: "Citadel delivery"
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+jobs:
+  - script: |
+      pipelineJob('citadel') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('${REPO_REF}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }

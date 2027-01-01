@@ -1,0 +1,4 @@
+- name: Configure the operations server
+  hosts: all
+  become: true
+  roles: [common, ops]

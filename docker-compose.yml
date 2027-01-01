@@ -1,0 +1,26 @@
+# The whole application and its monitoring on one machine: docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: citadel, POSTGRES_PASSWORD: local-only, POSTGRES_DB: citadel }
+    healthcheck: { test: [CMD, pg_isready, -U, citadel], interval: 3s, retries: 20 }
+  app:
+    build: ./app
+    read_only: true
+    environment:
+      DB_HOST: db
+      DB_USER: citadel
+      DB_PASSWORD: local-only
+      SESSION_KEY: local-development-key
+      ADMIN_PASSWORD: local-admin-password
+    ports: ['127.0.0.1:8080:8080']
+    depends_on: { db: { condition: service_healthy } }
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ['./monitoring/prometheus.local.yml:/etc/prometheus/prometheus.yml:ro', './monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro']
+    ports: ['127.0.0.1:9090:9090']
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment: { GF_SECURITY_ADMIN_PASSWORD: local-only }
+    volumes: ['./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro', './monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro']
+    ports: ['127.0.0.1:3000:3000']

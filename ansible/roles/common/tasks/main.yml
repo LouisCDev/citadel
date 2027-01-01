@@ -1,0 +1,43 @@
+- name: Docker is running
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Check for the container network
+  ansible.builtin.command: docker network inspect citadel
+  register: network
+  failed_when: false
+  changed_when: false
+
+- name: Create the container network
+  ansible.builtin.command: docker network create citadel
+  when: network.rc != 0
+  changed_when: true
+
+- name: Remove remote shell access, operators use Session Manager
+  ansible.builtin.systemd_service:
+    name: sshd
+    state: stopped
+    enabled: false
+  when: manage_host | bool
+
+- name: Apply security updates nightly
+  when: manage_host | bool
+  block:
+    - name: Install dnf-automatic
+      ansible.builtin.dnf:
+        name: dnf-automatic
+    - name: Security updates only, applied automatically
+      ansible.builtin.lineinfile:
+        path: /etc/dnf/automatic.conf
+        regexp: "^{{ item.key }} ="
+        line: "{{ item.key }} = {{ item.value }}"
+      loop:
+        - { key: upgrade_type, value: security }
+        - { key: apply_updates, value: "yes" }
+    - name: Enable the timer
+      ansible.builtin.systemd_service:
+        name: dnf-automatic.timer
+        state: started
+        enabled: true

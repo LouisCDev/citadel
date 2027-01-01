@@ -1,0 +1,23 @@
+{% if aws | bool %}
+param() { aws ssm get-parameter --region {{ region }} --name "/{{ name }}/$1" --with-decryption --query Parameter.Value --output text; }
+SESSION_KEY=$(param session-key)
+ADMIN_PASSWORD=$(param admin-password)
+export SESSION_KEY ADMIN_PASSWORD
+IMAGE=$(param image)
+if [ "$IMAGE" = source ]; then
+  IMAGE=citadel:source
+  docker build -t "$IMAGE" {{ repo_dir }}/app
+else
+  aws ecr get-login-password --region {{ region }} | docker login --username AWS --password-stdin "${IMAGE%%/*}"
+  docker pull "$IMAGE"
+fi
+{% else %}
+# Local and CI runs: values come from a file on this machine
+set -a; . /etc/citadel-local.env; set +a
+IMAGE=citadel:source
+docker build -t "$IMAGE" {{ repo_dir }}/app
+{% endif %}
+export DB_HOST='{{ db_host }}' DB_USER=citadel SECURE_COOKIES='{{ secure_cookies | string | lower }}'
+{% if aws | bool %}
+export DB_SECRET_ARN='{{ db_secret_arn }}' DB_CA=/app/rds-ca.pem QUEUE_URL='{{ queue_url }}' AWS_REGION='{{ region }}'
+{% endif %}

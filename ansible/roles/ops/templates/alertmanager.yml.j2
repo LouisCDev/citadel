@@ -1,0 +1,11 @@
+route:
+  receiver: email
+  group_by: [alertname]
+receivers:
+  - name: email
+{% if aws | bool %}
+    sns_configs:
+      - topic_arn: {{ topic_arn }}
+        sigv4: { region: {{ region }} }
+        subject: 'Citadel alert'
+{% endif %}

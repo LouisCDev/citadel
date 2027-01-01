@@ -1,0 +1,12 @@
+# Values are passed by name, so secrets never appear in the process list
+- name: Run the application
+  ansible.builtin.include_tasks: ../../../tasks/container.yml
+  vars:
+    container: citadel-app
+    prelude: "{{ lookup('ansible.builtin.template', 'prelude.sh.j2') }}"
+    run_args: >-
+      --read-only --cap-drop ALL --security-opt no-new-privileges --memory 768m
+      -p 8080:8080 -p 9091:9091
+      -e DB_HOST -e DB_USER -e SECURE_COOKIES -e SESSION_KEY -e ADMIN_PASSWORD
+      {% if aws | bool %}-e DB_SECRET_ARN -e DB_CA -e QUEUE_URL -e AWS_REGION{% else %}-e DB_PASSWORD{% endif %}
+      "$IMAGE"

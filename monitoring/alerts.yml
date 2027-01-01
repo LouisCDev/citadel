@@ -1,0 +1,22 @@
+groups:
+  - name: citadel
+    rules:
+      - alert: InstanceDown
+        expr: up{job="citadel"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: 'Citadel instance is not responding' }
+      - alert: HighErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 1) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: 'More than 5% of requests are failing' }
+      - alert: SlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: '95th percentile latency is above 500 ms' }
+      - alert: LoginFailureSpike
+        expr: sum(increase(citadel_login_failures_total[5m])) > 20
+        labels: { severity: warning }
+        annotations: { summary: 'Unusual number of failed sign-ins' }

@@ -1,0 +1,15 @@
+#!/bin/bash
+# First boot: fetch the configuration repository and let Ansible do the rest.
+set -euxo pipefail
+dnf install -y git docker
+dnf install -y ansible-core || { dnf install -y python3-pip && pip3 install ansible-core; }
+
+git clone ${repo_url} /opt/citadel
+git -C /opt/citadel checkout ${repo_ref}
+
+cat > /etc/citadel.json <<'JSON'
+${vars}
+JSON
+
+cd /opt/citadel/ansible
+HOME=/root ansible-playbook -i localhost, -c local ${playbook}.yml -e @/etc/citadel.json
